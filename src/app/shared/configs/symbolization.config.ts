@@ -113,6 +113,19 @@ export const layerSymbolizations: LayerSymbolizations = {
     line: defaultSymbolization.line,
     polygon: defaultSymbolization.polygon,
   },
+  [InternalDrawingLayer.UrlMarker]: {
+    ...defaultSymbolization,
+    point: {
+      type: 'simple',
+      size: 14,
+      // transparent fill so only the red ring is visible
+      color: {r: 0, g: 0, b: 0, a: 0},
+      outline: {
+        width: 3,
+        color: {r: 255, g: 0, b: 0, a: 1},
+      },
+    },
+  },
   [InternalDrawingLayer.FeatureHighlight]: {
     text: defaultSymbolization.text,
     point: {

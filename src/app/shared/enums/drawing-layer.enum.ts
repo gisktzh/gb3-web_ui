@@ -8,6 +8,7 @@ export enum InternalDrawingLayer {
   StatisticsHighlight = 'statistics_highlight',
   ElevationProfile = 'elevation_profile',
   SearchResultHighlight = 'search_result_highlight',
+  UrlMarker = 'url_marker',
 }
 
 export enum UserDrawingLayer {
