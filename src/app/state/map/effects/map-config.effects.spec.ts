@@ -173,7 +173,7 @@ describe('MapConfigEffects', () => {
       expect(drawSpy).toHaveBeenCalledExactlyOnceWith({type: 'Point', srs: 2056, coordinates: [2683000.5, 1248000]});
     });
 
-    it('waits until the map is ready before drawing', async () => {
+    it('waits until the map is ready before drawing', () => {
       const drawSpy = vi.spyOn(mapDrawingService, 'drawUrlMarker').mockImplementation(vi.fn());
       store.overrideSelector(selectReady, false);
       store.overrideSelector(selectQueryParams, {marker: 'circle', x: '1', y: '2'});
