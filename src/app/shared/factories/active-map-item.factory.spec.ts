@@ -165,6 +165,14 @@ describe('ActiveMapItemFactory', () => {
           opacity: undefined,
           visible: undefined,
         },
+        {
+          id: InternalDrawingLayer.UrlMarker,
+          userDrawingLayer: InternalDrawingLayer.UrlMarker,
+          title: 'URL Marker',
+          prefix: DrawingLayerPrefix.Internal,
+          opacity: undefined,
+          visible: undefined,
+        },
       ];
 
       combos.forEach((params) => {
