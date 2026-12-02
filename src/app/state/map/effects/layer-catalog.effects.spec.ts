@@ -14,6 +14,7 @@ import {ActiveMapItemFactory} from '../../../shared/factories/active-map-item.fa
 import {SomeTopicsCouldNotBeLoaded} from '../../../shared/errors/initial-maps.errors';
 import {selectPendingInitialTopicIds} from '../reducers/layer-catalog.reducer';
 import {ErrorHandler} from '@angular/core';
+import {UrlActions} from '../../app/actions/url.actions';
 
 describe('LayerCatalogEffects', () => {
   let actions$: Observable<Action>;
@@ -51,14 +52,16 @@ describe('LayerCatalogEffects', () => {
       const errorHandlerSpy = vi.spyOn(TestBed.inject(ErrorHandler), 'handleError');
       actions$ = of(LayerCatalogActions.setLayerCatalog({items: []}));
 
-      effects.handleInitialTopicLoad$.subscribe((action) => {
-        expect(action).toEqual(
-          ActiveMapItemActions.addInitialMapItems({
-            initialMapItems: mapMock.map((mapItem) => ActiveMapItemFactory.createGb2WmsMapItem(mapItem)),
-          }),
-        );
-        expect(errorHandlerSpy).toHaveBeenCalledWith(new SomeTopicsCouldNotBeLoaded(['unknown']));
-      });
+      const emitted: Action[] = [];
+      effects.handleInitialTopicLoad$.subscribe((action) => emitted.push(action));
+
+      expect(emitted).toEqual([
+        UrlActions.keepTemporaryUrlParameters(),
+        ActiveMapItemActions.addInitialMapItems({
+          initialMapItems: mapMock.map((mapItem) => ActiveMapItemFactory.createGb2WmsMapItem(mapItem)),
+        }),
+      ]);
+      expect(errorHandlerSpy).toHaveBeenCalledWith(new SomeTopicsCouldNotBeLoaded(['unknown']));
     });
 
     it('completes initialization and reports a warning if all topic ids are unknown', () => {
@@ -67,10 +70,11 @@ describe('LayerCatalogEffects', () => {
       const errorHandlerSpy = vi.spyOn(TestBed.inject(ErrorHandler), 'handleError');
       actions$ = of(LayerCatalogActions.setInitialTopics({topicIds: ['unknown']}));
 
-      effects.handleInitialTopicLoad$.subscribe((action) => {
-        expect(action).toEqual(ActiveMapItemActions.addInitialMapItems({initialMapItems: []}));
-        expect(errorHandlerSpy).toHaveBeenCalledWith(new SomeTopicsCouldNotBeLoaded(['unknown']));
-      });
+      const emitted: Action[] = [];
+      effects.handleInitialTopicLoad$.subscribe((action) => emitted.push(action));
+
+      expect(emitted).toEqual([UrlActions.keepTemporaryUrlParameters(), ActiveMapItemActions.addInitialMapItems({initialMapItems: []})]);
+      expect(errorHandlerSpy).toHaveBeenCalledWith(new SomeTopicsCouldNotBeLoaded(['unknown']));
     });
 
     it('waits until the layer catalogue is available', async () => {
