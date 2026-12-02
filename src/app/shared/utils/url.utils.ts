@@ -158,7 +158,10 @@ export class UrlUtils {
    * @param value
    */
   public static parseCoordinateParam(value: unknown): number | undefined {
-    if (value === undefined || value === null || String(value).trim() === '') {
+    if (typeof value !== 'string' && typeof value !== 'number') {
+      return undefined;
+    }
+    if (typeof value === 'string' && value.trim() === '') {
       return undefined;
     }
     const coordinate = Number(value);
