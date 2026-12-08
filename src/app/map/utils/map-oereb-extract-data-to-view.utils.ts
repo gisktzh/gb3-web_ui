@@ -69,7 +69,7 @@ export class MapOerebExtractDataToView {
           items.push({
             itemLabel: 'Fläche',
             itemType: 'text' as const,
-            text: `${r.measurement.areaM2}m2`,
+            text: `${r.measurement.areaM2}m²`,
           });
 
           items.push({
