@@ -123,18 +123,32 @@ export const defaultBasemaps: Basemap[] = [
     srsId: 2056,
     layers: [
       {
-        name: 'dtm_swisstopo',
-      },
-      {
-        name: 'dtm_zh_aktuell',
-      },
-      {
         name: 'grenzen',
       },
       {
         name: 'gemeindegrenzen',
       },
     ],
+    wmtsBackground: {
+      url: 'https://tiles-eu1.arcgis.com/qZ9zWirz3ZQaYxKs/arcgis/rest/services/hillshade_dtm_2022/MapServer/WMTS/1.0.0/WMTSCapabilities.xml',
+      activeLayer: {
+        id: 'hillshade_dtm_2022',
+      },
+      wmsEquivalent: {
+        url: 'https://maps.zh.ch/wms/AREDTMBackgroundZH',
+        layers: [
+          {
+            name: 'dtm_zh_aktuell',
+          },
+          {
+            name: 'grenzen',
+          },
+          {
+            name: 'gemeindegrenzen',
+          },
+        ],
+      },
+    },
   },
   {
     id: 'areorthobackgroundzh',
@@ -145,28 +159,55 @@ export const defaultBasemaps: Basemap[] = [
     srsId: 2056,
     layers: [
       {
-        name: 'ortho_zh_aktuell',
-      },
-      {
         name: 'grenzen',
       },
       {
         name: 'gemeindegrenzen',
       },
     ],
+    wmtsBackground: {
+      url: 'https://tiles-eu1.arcgis.com/qZ9zWirz3ZQaYxKs/arcgis/rest/services/ortho_aktuell/MapServer/WMTS/1.0.0/WMTSCapabilities.xml',
+      activeLayer: {
+        id: 'ortho_aktuell',
+      },
+      wmsEquivalent: {
+        url: 'https://maps.zh.ch/wms/AREOrthoBackgroundZH',
+        layers: [
+          {
+            name: 'ortho_zh_aktuell',
+          },
+          {
+            name: 'grenzen',
+          },
+          {
+            name: 'gemeindegrenzen',
+          },
+        ],
+      },
+    },
   },
   {
     id: 'arewildbackgroundzh',
     type: 'wms',
     relativeImagePath: 'assets/images/basemaps/arewildbackgroundzh.webp',
-    url: 'https://maps.zh.ch/wms/AREWildBackgroundZH',
+    url: '',
     title: 'Historische Karte J. Wild (~1850)',
     srsId: 2056,
-    layers: [
-      {
-        name: 'wild',
+    layers: [],
+    wmtsBackground: {
+      url: 'https://tiles-eu1.arcgis.com/qZ9zWirz3ZQaYxKs/arcgis/rest/services/wildkarte/MapServer/WMTS/1.0.0/WMTSCapabilities.xml',
+      activeLayer: {
+        id: 'wildkarte',
       },
-    ],
+      wmsEquivalent: {
+        url: 'https://maps.zh.ch/wms/AREWildBackgroundZH',
+        layers: [
+          {
+            name: 'wild',
+          },
+        ],
+      },
+    },
   },
   {
     id: 'arelkbackgroundswzh',

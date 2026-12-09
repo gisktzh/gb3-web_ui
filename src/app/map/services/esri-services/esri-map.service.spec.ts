@@ -13,11 +13,12 @@ import {EsriMapViewService} from './esri-map-view.service';
 import {EsriToolService} from './tool-service/esri-tool.service';
 import {createDrawingMapItemMock, createGb2WmsMapItemMock} from '../../../testing/map-testing/active-map-item-test.utils';
 import {FilterConfiguration} from '../../../shared/interfaces/topic.interface';
-import {selectMapConfigState} from 'src/app/state/map/reducers/map-config.reducer';
+import {selectActiveBasemapId, selectMapConfigState} from 'src/app/state/map/reducers/map-config.reducer';
 import {selectActiveTool} from 'src/app/state/map/reducers/tool.reducer';
 import {selectAllItems} from 'src/app/state/map/selectors/active-map-items.selector';
 import {selectDrawings} from 'src/app/state/map/reducers/drawing.reducer';
 import WMSLayer from '@arcgis/core/layers/WMSLayer';
+import WMTSLayer from '@arcgis/core/layers/WMTSLayer';
 import Layer from '@arcgis/core/layers/Layer';
 import {defaultMapConfig} from 'src/app/shared/configs/map.config';
 import {DrawingActiveMapItem} from '../../models/implementations/drawing.model';
@@ -277,6 +278,60 @@ describe('EsriMapService', () => {
     expect(toolServiceSpy.addExistingDrawingsToLayer).toHaveBeenCalledWith([mockUserDrawing], UserDrawingLayer.Drawings);
     expect(dispatchSpy).toHaveBeenCalledWith(MapConfigActions.markMapServiceAsInitialized());
 
+    vi.useRealTimers();
+  });
+
+  it('does not add a WMS layer for a basemap with an empty URL', async () => {
+    vi.useFakeTimers();
+    store.overrideSelector(selectMapConfigState, {
+      ...defaultMapConfig,
+      isMapServiceInitialized: false,
+      activeBasemapId: 'arewildbackgroundzh',
+      ready: true,
+    });
+    store.refreshState();
+    service = TestBed.inject(EsriMapService);
+    service.assignMapElement(document.createElement('div'));
+
+    await vi.runAllTimersAsync();
+
+    const baseLayers = service.getMapView().map?.basemap?.baseLayers;
+    expect(baseLayers?.find((layer) => layer.id === 'arewildbackgroundzh')).toBeUndefined();
+    expect(baseLayers?.find((layer) => layer.id === 'arewildbackgroundzh-wmts-background')).toBeInstanceOf(WMTSLayer);
+    vi.useRealTimers();
+  });
+
+  it('creates and switches a WMTS-backed basemap with its WMS overlay', async () => {
+    vi.useFakeTimers();
+    store.overrideSelector(selectMapConfigState, {
+      ...defaultMapConfig,
+      isMapServiceInitialized: false,
+      activeBasemapId: 'swissimage-wmts',
+      ready: true,
+    });
+    store.refreshState();
+    service = TestBed.inject(EsriMapService);
+    service.assignMapElement(document.createElement('div'));
+
+    await vi.runAllTimersAsync();
+
+    const baseLayers = service.getMapView().map?.basemap?.baseLayers;
+    const wmtsLayer = baseLayers?.find((layer) => layer.id === 'swissimage-wmts-wmts-background');
+    const wmsOverlay = baseLayers?.find((layer) => layer.id === 'swissimage-wmts');
+    expect(wmtsLayer).toBeInstanceOf(WMTSLayer);
+    expect(wmtsLayer?.visible).toBe(true);
+    expect((wmtsLayer as WMTSLayer).activeLayer.id).toBe('ch.swisstopo.swissimage');
+    expect(wmsOverlay).toBeInstanceOf(WMSLayer);
+    expect(wmsOverlay?.visible).toBe(true);
+    expect((wmsOverlay as WMSLayer).sublayers.map((sublayer) => sublayer.name).toArray()).toEqual(['grenzen', 'gemeindegrenzen']);
+
+    store.overrideSelector(selectActiveBasemapId, 'arelkbackgroundzh');
+    store.refreshState();
+    await vi.runAllTimersAsync();
+
+    expect(wmtsLayer?.visible).toBe(false);
+    expect(wmsOverlay?.visible).toBe(false);
+    expect(baseLayers?.find((layer) => layer.id === 'arelkbackgroundzh')?.visible).toBe(true);
     vi.useRealTimers();
   });
 
