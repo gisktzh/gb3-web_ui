@@ -157,6 +157,29 @@ describe('ImportEffects', () => {
       });
     });
   });
+  describe('zoomToImportedDrawings$', () => {
+    const activeMapItem = ActiveMapItemFactory.createDrawingMapItem(UserDrawingLayer.Drawings, DrawingLayerPrefix.Drawing);
+
+    it('zooms to the combined geometry of all imported drawings', () => {
+      const zoomSpy = vi.spyOn(TestBed.inject(MAP_SERVICE), 'zoomToExtent');
+      const geometries = [MinimalGeometriesUtils.getMinimalPoint(2056), MinimalGeometriesUtils.getMinimalLineString(2056)];
+      const drawingsToAdd = geometries.map((geometry) => ({geometry}) as Gb3StyledInternalDrawingRepresentation);
+
+      actions$ = of(ImportActions.addDrawingToMap({activeMapItem, drawingLayersToOverride: [], drawingsToAdd}));
+      effects.zoomToImportedDrawings$.subscribe();
+
+      expect(zoomSpy).toHaveBeenCalledExactlyOnceWith({type: 'GeometryCollection', geometries, srs: 2056});
+    });
+
+    it('does not zoom if nothing was imported', () => {
+      const zoomSpy = vi.spyOn(TestBed.inject(MAP_SERVICE), 'zoomToExtent');
+
+      actions$ = of(ImportActions.addDrawingToMap({activeMapItem, drawingLayersToOverride: [], drawingsToAdd: []}));
+      effects.zoomToImportedDrawings$.subscribe();
+
+      expect(zoomSpy).not.toHaveBeenCalled();
+    });
+  });
   describe('overrideExistingDrawings$', () => {
     it('dispatches DrawingActions.overwriteDrawingLayersWithDrawings', () => {
       const activeMapItem = ActiveMapItemFactory.createDrawingMapItem(UserDrawingLayer.Drawings, DrawingLayerPrefix.Drawing);
