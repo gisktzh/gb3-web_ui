@@ -19,6 +19,8 @@ import {selectItems} from '../selectors/active-map-items.selector';
 import {DrawingActions} from '../actions/drawing.actions';
 import {selectDrawings} from '../reducers/drawing.reducer';
 import {selectIsAuthenticated, selectIsAuthenticationInitialized} from '../../auth/reducers/auth-status.reducer';
+import {ActivatedRoute} from '@angular/router';
+import {OverwritingQueryParams} from 'src/app/share-link/types/overwriting-query-params.type';
 
 const selectRestorationContents = createSelector(selectItems, selectDrawings, (activeMapItems, drawings) => ({
   activeMapItems,
@@ -39,15 +41,14 @@ export class ShareLinkEffects {
   private readonly actions$ = inject(Actions);
   private readonly shareLinkService = inject(Gb3ShareLinkService);
   private readonly store = inject(Store);
+  private readonly route = inject(ActivatedRoute);
 
   public loadShareLinkItem$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(ShareLinkActions.loadItem),
       switchMap((value) =>
         this.shareLinkService.loadShareLink(value.id).pipe(
-          map((item) => {
-            return ShareLinkActions.setItem({item});
-          }),
+          map((item) => ShareLinkActions.setItem({item})),
           catchError((error: unknown) => of(ShareLinkActions.setLoadingError({error}))),
         ),
       ),
@@ -174,11 +175,13 @@ export class ShareLinkEffects {
     return this.actions$.pipe(
       ofType(ShareLinkActions.completeValidation),
       map(({mapRestoreItem}) => {
+        const queryParams = this.route.snapshot.queryParams as OverwritingQueryParams;
+
         return MapConfigActions.setInitialMapConfig({
-          x: mapRestoreItem.x,
-          y: mapRestoreItem.y,
-          scale: mapRestoreItem.scale,
-          basemapId: mapRestoreItem.basemapId,
+          x: queryParams.x ? Number(queryParams.x) : mapRestoreItem.x,
+          y: queryParams.y ? Number(queryParams.y) : mapRestoreItem.y,
+          scale: queryParams.scale ? Number(queryParams.scale) : mapRestoreItem.scale,
+          basemapId: queryParams.basemapId ?? mapRestoreItem.basemapId,
         });
       }),
     );

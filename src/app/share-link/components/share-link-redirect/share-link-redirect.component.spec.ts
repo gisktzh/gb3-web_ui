@@ -10,11 +10,11 @@ describe('ShareLinkRedirectComponent', () => {
   const router = {navigate: vi.fn()};
   const sessionStorageService = {set: vi.fn()};
 
-  async function configure(id: string | null) {
+  async function configure(id: string | null, queryParams?: {[key: string]: string}) {
     await TestBed.configureTestingModule({
       imports: [ShareLinkRedirectComponent],
       providers: [
-        {provide: ActivatedRoute, useValue: {snapshot: {paramMap: {get: () => id}}}},
+        {provide: ActivatedRoute, useValue: {snapshot: {paramMap: {get: () => id}, queryParams}}},
         {provide: Router, useValue: router},
         {provide: SessionStorageService, useValue: sessionStorageService},
       ],
@@ -32,5 +32,13 @@ describe('ShareLinkRedirectComponent', () => {
     await configure(null);
     expect(() => TestBed.createComponent(ShareLinkRedirectComponent)).toThrow(ShareLinkParameterInvalid);
     expect(sessionStorageService.set).not.toHaveBeenCalled();
+  });
+
+  it('passes predefined query params through', async () => {
+    const queryParams = {hello: 'world'};
+
+    await configure('share-42', queryParams);
+    TestBed.createComponent(ShareLinkRedirectComponent);
+    expect(router.navigate).toHaveBeenCalledWith([MainPage.Maps], {replaceUrl: true, queryParams});
   });
 });

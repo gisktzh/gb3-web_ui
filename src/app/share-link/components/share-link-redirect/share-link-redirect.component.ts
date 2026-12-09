@@ -28,6 +28,9 @@ export class ShareLinkRedirectComponent {
     }
 
     this.sessionStorageService.set(RouteParamConstants.SHARE_LINK_ID_SESSION_STORAGE_KEY, id);
-    void this.router.navigate([MainPage.Maps], {replaceUrl: true});
+    void this.router.navigate([MainPage.Maps], {
+      replaceUrl: true,
+      queryParams: this.route.snapshot.queryParams,
+    });
   }
 }

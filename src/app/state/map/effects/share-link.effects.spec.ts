@@ -37,6 +37,8 @@ import {provideHttpClient, withInterceptorsFromDi} from '@angular/common/http';
 import {TimeService} from '../../../shared/interfaces/time-service.interface';
 import {TIME_SERVICE} from '../../../app.tokens';
 import {AuthService} from 'src/app/auth/auth.service';
+import {ActivatedRoute} from '@angular/router';
+import {OverwritingQueryParams} from 'src/app/share-link/types/overwriting-query-params.type';
 
 function createActiveMapItemsFromConfigs(activeMapItemConfigurations: ActiveMapItemConfiguration[]): ActiveMapItem[] {
   return activeMapItemConfigurations.map(
@@ -62,6 +64,11 @@ describe('ShareLinkEffects', () => {
   };
   let timeService: TimeService;
   let shareLinkItemMock: ShareLinkItem;
+  const activatedRouteMock = {
+    snapshot: {
+      queryParams: {},
+    },
+  } as {snapshot: {queryParams: {x?: string; y?: string; scale?: string; basemapId?: string}}};
 
   beforeEach(() => {
     actions$ = new Observable<Action>();
@@ -76,6 +83,7 @@ describe('ShareLinkEffects', () => {
         provideHttpClientTesting(),
         {provide: FavouritesService, useValue: favouriteServiceMock},
         {provide: AuthService, useValue: authServiceMock},
+        {provide: ActivatedRoute, useValue: activatedRouteMock},
       ],
     });
     effects = TestBed.inject(ShareLinkEffects);
@@ -503,6 +511,27 @@ describe('ShareLinkEffects', () => {
             y: expectedCompleteItem.y,
             scale: expectedCompleteItem.scale,
             basemapId: expectedCompleteItem.basemapId,
+          };
+
+          effects.setMapConfigAfterValidation$.subscribe((action) => {
+            expect(action).toEqual(MapConfigActions.setInitialMapConfig(expectedInitialMapConfig));
+          });
+        });
+
+        it.each<[OverwritingQueryParams]>([
+          [{x: '1234'}],
+          [{y: '4321'}],
+          [{scale: '999'}],
+          [{basemapId: 'morder'}],
+          [{x: '1234', y: '4321', scale: '999', basemapId: 'Mordor'}],
+        ] as const)('accepts preset URL parameters %s from the activated route and overwrites those from th sharelink', (routeParams) => {
+          activatedRouteMock.snapshot.queryParams = routeParams;
+
+          const expectedInitialMapConfig = {
+            x: routeParams.x ? Number(routeParams.x) : expectedCompleteItem.x,
+            y: routeParams.y ? Number(routeParams.y) : expectedCompleteItem.y,
+            scale: routeParams.scale ? Number(routeParams.scale) : expectedCompleteItem.scale,
+            basemapId: routeParams.basemapId ?? expectedCompleteItem.basemapId,
           };
 
           effects.setMapConfigAfterValidation$.subscribe((action) => {
