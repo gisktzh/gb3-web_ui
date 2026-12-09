@@ -154,6 +154,24 @@ describe('UrlUtils', () => {
       expect(UrlUtils.extractUrlParamsForMapInitialization({}).topics).toBeUndefined();
       expect(UrlUtils.extractUrlParamsForMapInitialization({topics: ''}).topics).toBe('');
     });
+
+    it('only accepts circle as marker value', () => {
+      expect(UrlUtils.extractUrlParamsForMapInitialization({marker: 'circle'}).marker).toBe('circle');
+      expect(UrlUtils.extractUrlParamsForMapInitialization({marker: 'some-other-marker'}).marker).toBeUndefined();
+      expect(UrlUtils.extractUrlParamsForMapInitialization({marker: ''}).marker).toBeUndefined();
+      expect(UrlUtils.extractUrlParamsForMapInitialization({}).marker).toBeUndefined();
+    });
+  });
+
+  describe('parseCoordinateParam', () => {
+    it('parses numeric strings and numbers', () => {
+      expect(UrlUtils.parseCoordinateParam('2683000.5')).toBe(2683000.5);
+      expect(UrlUtils.parseCoordinateParam(1248000)).toBe(1248000);
+    });
+
+    it.each([undefined, null, '', '  ', 'abc', 'NaN', 'Infinity', '-Infinity'])('returns undefined for %s', (value) => {
+      expect(UrlUtils.parseCoordinateParam(value)).toBeUndefined();
+    });
   });
 
   describe('resolveTopicIds', () => {

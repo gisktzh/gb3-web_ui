@@ -83,6 +83,9 @@ export class ActiveMapItemFactory {
       case InternalDrawingLayer.SearchResultHighlight:
         title = 'Search Result Highlight';
         break;
+      case InternalDrawingLayer.UrlMarker:
+        title = 'URL Marker';
+        break;
     }
 
     return new DrawingActiveMapItem(title, prefix, id, visible, opacity);
