@@ -273,11 +273,18 @@ describe('UrlEffects', () => {
       const routerSpy = vi.spyOn(router, 'navigate');
       store.overrideSelector(selectMainPage, MainPage.Maps);
       const params = {x: 123, y: 456, scale: 789, basemap: 'Dust II'};
-      const existingParams = {...params, initialMapIds: 'one,two', searchTerm: 'search', searchIndex: 'index', collapsed: 'true'};
+      const existingParams = {
+        ...params,
+        marker: 'circle',
+        initialMapIds: 'one,two',
+        searchTerm: 'search',
+        searchIndex: 'index',
+        collapsed: 'true',
+      };
       store.overrideSelector(selectQueryParams, existingParams);
       store.overrideSelector(selectKeepTemporaryUrlParams, false);
 
-      const expectedParams = {...params, initialMapIds: null, searchTerm: null, searchIndex: null, collapsed: null};
+      const expectedParams = {...params, marker: null, initialMapIds: null, searchTerm: null, searchIndex: null, collapsed: null};
 
       actions$ = of(UrlActions.setMapPageParams({params}));
       effects.setMapPageParameters$.subscribe(() => {

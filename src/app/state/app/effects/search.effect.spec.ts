@@ -1,6 +1,6 @@
 import {provideMockActions} from '@ngrx/effects/testing';
 import {TestBed} from '@angular/core/testing';
-import {EMPTY, Observable, of, Subject, throwError} from 'rxjs';
+import {EMPTY, firstValueFrom, Observable, of, Subject, throwError, toArray} from 'rxjs';
 import {Action} from '@ngrx/store';
 import {provideHttpClientTesting} from '@angular/common/http/testing';
 import {MockStore, provideMockStore} from '@ngrx/store/testing';
@@ -30,6 +30,10 @@ import {selectAvailableSpecialSearchIndexes} from '../../map/selectors/available
 import {selectTerm} from '../reducers/search.reducer';
 import {searchConfig} from '../../../shared/configs/search.config';
 import {ConfigService} from '../../../shared/services/config.service';
+import {UrlActions} from '../actions/url.actions';
+import {selectQueryParams} from '../selectors/router.selector';
+import {selectMapPageParams} from '../../map/selectors/map-config-params.selector';
+import {ActiveMapItemActions} from '../../map/actions/active-map-item.actions';
 
 describe('SearchEffects', () => {
   let actions$: Observable<Action>;
@@ -237,6 +241,60 @@ describe('SearchEffects', () => {
       expect(newAction).toBeUndefined();
 
       vi.useRealTimers();
+    });
+  });
+
+  describe('removeUrlMarkerAfterChangingSearchTermOrClearingSearchResult$', () => {
+    const mapPageUrlState = {
+      mainPage: MainPage.Maps,
+      isHeadlessPage: false,
+      isSimplifiedPage: false,
+      previousPage: MainPage.Data,
+      keepTemporaryUrlParams: false,
+    };
+    const mapPageParams = {x: 1, y: 2, scale: 3, basemap: 'base', topics: null};
+
+    it.each([
+      {name: 'clearSearchTerm', action: SearchActions.clearSearchTerm()},
+      {name: 'searchForTerm', action: SearchActions.searchForTerm({term: 'term', options: searchConfig.mapPage.searchOptions})},
+      {name: 'removeAllActiveMapItems', action: ActiveMapItemActions.removeAllActiveMapItems()},
+    ])('clears the marker and removes the marker URL parameter on $name', async ({action}) => {
+      store.overrideSelector(selectUrlState, mapPageUrlState);
+      store.overrideSelector(selectQueryParams, {x: '1', y: '2', marker: 'circle'});
+      store.overrideSelector(selectMapPageParams, mapPageParams);
+      const clearSpy = vi.spyOn(TestBed.inject(MapDrawingService), 'clearUrlMarker');
+
+      actions$ = of(action);
+      const actions = await firstValueFrom(mapEffects.removeUrlMarkerAfterChangingSearchTermOrClearingSearchResult$.pipe(toArray()));
+
+      expect(clearSpy).toHaveBeenCalledTimes(1);
+      expect(actions).toEqual([UrlActions.setMapPageParams({params: {...mapPageParams, marker: null}})]);
+    });
+
+    it('clears the marker layer but does not touch the URL if there is no marker parameter', async () => {
+      store.overrideSelector(selectUrlState, mapPageUrlState);
+      store.overrideSelector(selectQueryParams, {x: '1', y: '2'});
+      store.overrideSelector(selectMapPageParams, mapPageParams);
+      const clearSpy = vi.spyOn(TestBed.inject(MapDrawingService), 'clearUrlMarker');
+
+      actions$ = of(SearchActions.clearSearchTerm());
+      const actions = await firstValueFrom(mapEffects.removeUrlMarkerAfterChangingSearchTermOrClearingSearchResult$.pipe(toArray()));
+
+      expect(clearSpy).toHaveBeenCalledTimes(1);
+      expect(actions).toEqual([]);
+    });
+
+    it('does nothing on any other page than map-page', async () => {
+      store.overrideSelector(selectUrlState, {...mapPageUrlState, mainPage: MainPage.Start});
+      store.overrideSelector(selectQueryParams, {marker: 'circle'});
+      store.overrideSelector(selectMapPageParams, mapPageParams);
+      const clearSpy = vi.spyOn(TestBed.inject(MapDrawingService), 'clearUrlMarker');
+
+      actions$ = of(SearchActions.clearSearchTerm());
+      const actions = await firstValueFrom(mapEffects.removeUrlMarkerAfterChangingSearchTermOrClearingSearchResult$.pipe(toArray()));
+
+      expect(clearSpy).not.toHaveBeenCalled();
+      expect(actions).toEqual([]);
     });
   });
 
