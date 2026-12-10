@@ -273,6 +273,133 @@ describe('Gb3PrintService', () => {
   });
 
   describe('createPrintCreation', () => {
+    const createPrintData = (activeBasemapId: string): PrintData => ({
+      reportType: 'standard',
+      format: 'pdf',
+      reportLayout: 'A4',
+      reportOrientation: 'portrait',
+      title: '',
+      comment: '',
+      showLegend: true,
+      scale: 1000,
+      dpi: 300,
+      mapScale: 1000,
+      rotation: 0,
+      mapCenter: {x: 0, y: 0},
+      activeBasemapId,
+      activeMapItems: [],
+      drawings: [],
+    });
+
+    it('prints only the WMS equivalent for a WMTS-backed basemap', () => {
+      const basemapConfigService = TestBed.inject(BasemapConfigService);
+      vi.spyOn(basemapConfigService, 'availableBasemaps', 'get').mockReturnValue([
+        {
+          id: 'swissimage',
+          type: 'wms',
+          relativeImagePath: 'swissimage.webp',
+          title: 'Swissimage',
+          url: 'https://maps.example.com/imagery',
+          srsId: 2056,
+          layers: [{name: 'grenzen'}, {name: 'gemeindegrenzen'}],
+          wmtsBackground: {
+            url: 'https://wmts.example.com/capabilities',
+            activeLayer: {id: 'imagery'},
+            wmsEquivalent: {
+              url: 'https://maps.example.com/imagery',
+              layers: [{name: 'ortho'}],
+            },
+          },
+        },
+      ]);
+
+      const result = service.createPrintCreation(createPrintData('swissimage'));
+
+      expect(result.map.mapItems).toEqual([
+        {
+          type: 'WMS',
+          mapTitle: 'Swissimage (background)',
+          layers: ['ortho'],
+          url: 'https://maps.example.com/imagery',
+          opacity: 1,
+          background: true,
+        },
+      ]);
+      expect(result.attributes.showLegend).toBe(true);
+    });
+
+    it('prints the orthophoto layer from the Luftbild WMS equivalent', () => {
+      const basemapConfigService = TestBed.inject(BasemapConfigService);
+      vi.spyOn(basemapConfigService, 'availableBasemaps', 'get').mockReturnValue([
+        {
+          id: 'areorthobackgroundzh',
+          type: 'wms',
+          relativeImagePath: 'areorthobackgroundzh.webp',
+          title: 'Luftbild',
+          url: 'https://maps.example.com/ortho',
+          srsId: 2056,
+          layers: [{name: 'grenzen'}, {name: 'gemeindegrenzen'}],
+          wmtsBackground: {
+            url: 'https://wmts.example.com/ortho',
+            activeLayer: {id: 'ortho_aktuell'},
+            wmsEquivalent: {
+              url: 'https://maps.example.com/ortho-equivalent',
+              layers: [{name: 'ortho_zh_aktuell'}, {name: 'grenzen'}, {name: 'gemeindegrenzen'}],
+            },
+          },
+        },
+      ]);
+
+      const result = service.createPrintCreation(createPrintData('areorthobackgroundzh'));
+
+      expect(result.map.mapItems).toEqual([
+        {
+          type: 'WMS',
+          mapTitle: 'Luftbild (background)',
+          layers: ['ortho_zh_aktuell', 'grenzen', 'gemeindegrenzen'],
+          url: 'https://maps.example.com/ortho-equivalent',
+          opacity: 1,
+          background: true,
+        },
+      ]);
+    });
+
+    it('prints the WMS equivalent when the basemap itself has no WMS URL or layers', () => {
+      const basemapConfigService = TestBed.inject(BasemapConfigService);
+      vi.spyOn(basemapConfigService, 'availableBasemaps', 'get').mockReturnValue([
+        {
+          id: 'arewildbackgroundzh',
+          type: 'wms',
+          relativeImagePath: 'arewildbackgroundzh.webp',
+          title: 'Historische Karte J. Wild (~1850)',
+          url: '',
+          srsId: 2056,
+          layers: [],
+          wmtsBackground: {
+            url: 'https://wmts.example.com/wild',
+            activeLayer: {id: 'wildkarte'},
+            wmsEquivalent: {
+              url: 'https://maps.example.com/wild',
+              layers: [{name: 'wild'}],
+            },
+          },
+        },
+      ]);
+
+      const result = service.createPrintCreation(createPrintData('arewildbackgroundzh'));
+
+      expect(result.map.mapItems).toEqual([
+        {
+          type: 'WMS',
+          mapTitle: 'Historische Karte J. Wild (~1850) (background)',
+          layers: ['wild'],
+          url: 'https://maps.example.com/wild',
+          opacity: 1,
+          background: true,
+        },
+      ]);
+    });
+
     it('creates a PrintCreation object from given parameters', () => {
       vi.spyOn(UuidUtils, 'createUuid').mockReturnValue('not-a-real-uuid');
       const basemapConfigService = TestBed.inject(BasemapConfigService);
