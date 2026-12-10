@@ -306,7 +306,7 @@ describe('EsriMapService', () => {
     store.overrideSelector(selectMapConfigState, {
       ...defaultMapConfig,
       isMapServiceInitialized: false,
-      activeBasemapId: 'swissimage-wmts',
+      activeBasemapId: 'areorthobackgroundzh',
       ready: true,
     });
     store.refreshState();
@@ -316,11 +316,11 @@ describe('EsriMapService', () => {
     await vi.runAllTimersAsync();
 
     const baseLayers = service.getMapView().map?.basemap?.baseLayers;
-    const wmtsLayer = baseLayers?.find((layer) => layer.id === 'swissimage-wmts-wmts-background');
-    const wmsOverlay = baseLayers?.find((layer) => layer.id === 'swissimage-wmts');
+    const wmtsLayer = baseLayers?.find((layer) => layer.id === 'areorthobackgroundzh-wmts-background');
+    const wmsOverlay = baseLayers?.find((layer) => layer.id === 'areorthobackgroundzh');
     expect(wmtsLayer).toBeInstanceOf(WMTSLayer);
     expect(wmtsLayer?.visible).toBe(true);
-    expect((wmtsLayer as WMTSLayer).activeLayer.id).toBe('ch.swisstopo.swissimage');
+    expect((wmtsLayer as WMTSLayer).activeLayer.id).toBe('ortho_aktuell');
     expect(wmsOverlay).toBeInstanceOf(WMSLayer);
     expect(wmsOverlay?.visible).toBe(true);
     expect((wmsOverlay as WMSLayer).sublayers.map((sublayer) => sublayer.name).toArray()).toEqual(['grenzen', 'gemeindegrenzen']);
