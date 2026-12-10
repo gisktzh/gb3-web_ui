@@ -28,6 +28,27 @@ export class ShareLinkRedirectComponent {
     }
 
     this.sessionStorageService.set(RouteParamConstants.SHARE_LINK_ID_SESSION_STORAGE_KEY, id);
+    const queryParams = this.route.snapshot.queryParams ?? {};
+
+    if ('x' in queryParams) {
+      this.sessionStorageService.set(RouteParamConstants.SHARE_LINK_OVERWRITTEN_X_SESSION_STORAGE_KEY, queryParams['x'] as string);
+    }
+
+    if ('y' in queryParams) {
+      this.sessionStorageService.set(RouteParamConstants.SHARE_LINK_OVERWRITTEN_Y_SESSION_STORAGE_KEY, queryParams['y'] as string);
+    }
+
+    if ('scale' in queryParams) {
+      this.sessionStorageService.set(RouteParamConstants.SHARE_LINK_OVERWRITTEN_SCALE_SESSION_STORAGE_KEY, queryParams['scale'] as string);
+    }
+
+    if ('basemapId' in queryParams) {
+      this.sessionStorageService.set(
+        RouteParamConstants.SHARE_LINK_OVERWRITTEN_BASEMAP_SESSION_STORAGE_KEY,
+        queryParams['basemapId'] as string,
+      );
+    }
+
     void this.router.navigate([MainPage.Maps], {
       replaceUrl: true,
       queryParams: this.route.snapshot.queryParams,

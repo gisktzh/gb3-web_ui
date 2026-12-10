@@ -19,8 +19,8 @@ import {selectItems} from '../selectors/active-map-items.selector';
 import {DrawingActions} from '../actions/drawing.actions';
 import {selectDrawings} from '../reducers/drawing.reducer';
 import {selectIsAuthenticated, selectIsAuthenticationInitialized} from '../../auth/reducers/auth-status.reducer';
-import {ActivatedRoute} from '@angular/router';
-import {OverwritingQueryParams} from 'src/app/share-link/types/overwriting-query-params.type';
+import {SessionStorageService} from 'src/app/shared/services/session-storage.service';
+import {RouteParamConstants} from 'src/app/shared/constants/route-param.constants';
 
 const selectRestorationContents = createSelector(selectItems, selectDrawings, (activeMapItems, drawings) => ({
   activeMapItems,
@@ -41,7 +41,7 @@ export class ShareLinkEffects {
   private readonly actions$ = inject(Actions);
   private readonly shareLinkService = inject(Gb3ShareLinkService);
   private readonly store = inject(Store);
-  private readonly route = inject(ActivatedRoute);
+  private readonly sessionStorageService = inject(SessionStorageService);
 
   public loadShareLinkItem$ = createEffect(() => {
     return this.actions$.pipe(
@@ -175,13 +175,23 @@ export class ShareLinkEffects {
     return this.actions$.pipe(
       ofType(ShareLinkActions.completeValidation),
       map(({mapRestoreItem}) => {
-        const queryParams = this.route.snapshot.queryParams as OverwritingQueryParams;
+        const overwrittenParams = {
+          x: this.sessionStorageService.get(RouteParamConstants.SHARE_LINK_OVERWRITTEN_X_SESSION_STORAGE_KEY),
+          y: this.sessionStorageService.get(RouteParamConstants.SHARE_LINK_OVERWRITTEN_Y_SESSION_STORAGE_KEY),
+          scale: this.sessionStorageService.get(RouteParamConstants.SHARE_LINK_OVERWRITTEN_SCALE_SESSION_STORAGE_KEY),
+          basemapId: this.sessionStorageService.get(RouteParamConstants.SHARE_LINK_OVERWRITTEN_BASEMAP_SESSION_STORAGE_KEY),
+        };
+
+        this.sessionStorageService.remove(RouteParamConstants.SHARE_LINK_OVERWRITTEN_X_SESSION_STORAGE_KEY);
+        this.sessionStorageService.remove(RouteParamConstants.SHARE_LINK_OVERWRITTEN_Y_SESSION_STORAGE_KEY);
+        this.sessionStorageService.remove(RouteParamConstants.SHARE_LINK_OVERWRITTEN_SCALE_SESSION_STORAGE_KEY);
+        this.sessionStorageService.remove(RouteParamConstants.SHARE_LINK_OVERWRITTEN_BASEMAP_SESSION_STORAGE_KEY);
 
         return MapConfigActions.setInitialMapConfig({
-          x: queryParams.x ? Number(queryParams.x) : mapRestoreItem.x,
-          y: queryParams.y ? Number(queryParams.y) : mapRestoreItem.y,
-          scale: queryParams.scale ? Number(queryParams.scale) : mapRestoreItem.scale,
-          basemapId: queryParams.basemapId ?? mapRestoreItem.basemapId,
+          x: overwrittenParams.x ? Number(overwrittenParams.x) : mapRestoreItem.x,
+          y: overwrittenParams.y ? Number(overwrittenParams.y) : mapRestoreItem.y,
+          scale: overwrittenParams.scale ? Number(overwrittenParams.scale) : mapRestoreItem.scale,
+          basemapId: overwrittenParams.basemapId ?? mapRestoreItem.basemapId,
         });
       }),
     );

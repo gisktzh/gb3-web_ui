@@ -37,8 +37,8 @@ import {provideHttpClient, withInterceptorsFromDi} from '@angular/common/http';
 import {TimeService} from '../../../shared/interfaces/time-service.interface';
 import {TIME_SERVICE} from '../../../app.tokens';
 import {AuthService} from 'src/app/auth/auth.service';
-import {ActivatedRoute} from '@angular/router';
-import {OverwritingQueryParams} from 'src/app/share-link/types/overwriting-query-params.type';
+import {SessionStorageService} from 'src/app/shared/services/session-storage.service';
+import {RouteParamConstants} from 'src/app/shared/constants/route-param.constants';
 
 function createActiveMapItemsFromConfigs(activeMapItemConfigurations: ActiveMapItemConfiguration[]): ActiveMapItem[] {
   return activeMapItemConfigurations.map(
@@ -64,11 +64,10 @@ describe('ShareLinkEffects', () => {
   };
   let timeService: TimeService;
   let shareLinkItemMock: ShareLinkItem;
-  const activatedRouteMock = {
-    snapshot: {
-      queryParams: {},
-    },
-  } as {snapshot: {queryParams: {x?: string; y?: string; scale?: string; basemapId?: string}}};
+  const sessionStorageService = {
+    get: vi.fn(),
+    remove: vi.fn(),
+  };
 
   beforeEach(() => {
     actions$ = new Observable<Action>();
@@ -83,7 +82,7 @@ describe('ShareLinkEffects', () => {
         provideHttpClientTesting(),
         {provide: FavouritesService, useValue: favouriteServiceMock},
         {provide: AuthService, useValue: authServiceMock},
-        {provide: ActivatedRoute, useValue: activatedRouteMock},
+        {provide: SessionStorageService, useValue: sessionStorageService},
       ],
     });
     effects = TestBed.inject(ShareLinkEffects);
@@ -518,26 +517,51 @@ describe('ShareLinkEffects', () => {
           });
         });
 
-        it.each<[OverwritingQueryParams]>([
+        it.each<
+          [
+            {
+              x?: string;
+              y?: string;
+              scale?: string;
+              basemapId?: string;
+            },
+          ]
+        >([
           [{x: '1234'}],
           [{y: '4321'}],
           [{scale: '999'}],
           [{basemapId: 'morder'}],
           [{x: '1234', y: '4321', scale: '999', basemapId: 'Mordor'}],
-        ] as const)('accepts preset URL parameters %s from the activated route and overwrites those from th sharelink', (routeParams) => {
-          activatedRouteMock.snapshot.queryParams = routeParams;
+        ] as const)(
+          'accepts preset URL parameters %s from the activated route and overwrites those from th sharelink',
+          (overwrittenParams) => {
+            sessionStorageService.get.mockImplementation((key) => {
+              switch (key) {
+                case RouteParamConstants.SHARE_LINK_OVERWRITTEN_X_SESSION_STORAGE_KEY:
+                  return overwrittenParams.x;
+                case RouteParamConstants.SHARE_LINK_OVERWRITTEN_Y_SESSION_STORAGE_KEY:
+                  return overwrittenParams.y;
+                case RouteParamConstants.SHARE_LINK_OVERWRITTEN_SCALE_SESSION_STORAGE_KEY:
+                  return overwrittenParams.scale;
+                case RouteParamConstants.SHARE_LINK_OVERWRITTEN_BASEMAP_SESSION_STORAGE_KEY:
+                  return overwrittenParams.basemapId;
+                default:
+                  return undefined;
+              }
+            });
 
-          const expectedInitialMapConfig = {
-            x: routeParams.x ? Number(routeParams.x) : expectedCompleteItem.x,
-            y: routeParams.y ? Number(routeParams.y) : expectedCompleteItem.y,
-            scale: routeParams.scale ? Number(routeParams.scale) : expectedCompleteItem.scale,
-            basemapId: routeParams.basemapId ?? expectedCompleteItem.basemapId,
-          };
+            const expectedInitialMapConfig = {
+              x: overwrittenParams.x ? Number(overwrittenParams.x) : expectedCompleteItem.x,
+              y: overwrittenParams.y ? Number(overwrittenParams.y) : expectedCompleteItem.y,
+              scale: overwrittenParams.scale ? Number(overwrittenParams.scale) : expectedCompleteItem.scale,
+              basemapId: overwrittenParams.basemapId ?? expectedCompleteItem.basemapId,
+            };
 
-          effects.setMapConfigAfterValidation$.subscribe((action) => {
-            expect(action).toEqual(MapConfigActions.setInitialMapConfig(expectedInitialMapConfig));
-          });
-        });
+            effects.setMapConfigAfterValidation$.subscribe((action) => {
+              expect(action).toEqual(MapConfigActions.setInitialMapConfig(expectedInitialMapConfig));
+            });
+          },
+        );
       });
 
       describe('setActiveMapItemsAfterValidation$', () => {

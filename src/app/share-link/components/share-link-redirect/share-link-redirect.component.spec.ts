@@ -34,11 +34,53 @@ describe('ShareLinkRedirectComponent', () => {
     expect(sessionStorageService.set).not.toHaveBeenCalled();
   });
 
-  it('passes predefined query params through', async () => {
-    const queryParams = {hello: 'world'};
-
-    await configure('share-42', queryParams);
+  it.each<
+    [
+      {
+        x?: string;
+        y?: string;
+        scale?: string;
+        basemapId?: string;
+      },
+    ]
+  >([
+    [{x: '1234'}],
+    [{y: '4321'}],
+    [{scale: '999'}],
+    [{basemapId: 'morder'}],
+    [{x: '1234', y: '4321', scale: '999', basemapId: 'Mordor'}],
+  ] as const)('passes predefined query params through via session', async (overwrittenParams) => {
+    await configure('share-42', overwrittenParams);
     TestBed.createComponent(ShareLinkRedirectComponent);
-    expect(router.navigate).toHaveBeenCalledWith([MainPage.Maps], {replaceUrl: true, queryParams});
+
+    if (overwrittenParams.x) {
+      expect(sessionStorageService.set).toHaveBeenCalledWith(
+        RouteParamConstants.SHARE_LINK_OVERWRITTEN_X_SESSION_STORAGE_KEY,
+        overwrittenParams.x,
+      );
+    }
+
+    if (overwrittenParams.y) {
+      expect(sessionStorageService.set).toHaveBeenCalledWith(
+        RouteParamConstants.SHARE_LINK_OVERWRITTEN_Y_SESSION_STORAGE_KEY,
+        overwrittenParams.y,
+      );
+    }
+
+    if (overwrittenParams.scale) {
+      expect(sessionStorageService.set).toHaveBeenCalledWith(
+        RouteParamConstants.SHARE_LINK_OVERWRITTEN_SCALE_SESSION_STORAGE_KEY,
+        overwrittenParams.scale,
+      );
+    }
+
+    if (overwrittenParams.basemapId) {
+      expect(sessionStorageService.set).toHaveBeenCalledWith(
+        RouteParamConstants.SHARE_LINK_OVERWRITTEN_BASEMAP_SESSION_STORAGE_KEY,
+        overwrittenParams.basemapId,
+      );
+    }
+
+    expect(router.navigate).toHaveBeenCalledWith([MainPage.Maps], {replaceUrl: true, queryParams: overwrittenParams});
   });
 });
