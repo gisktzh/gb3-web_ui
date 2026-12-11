@@ -37,6 +37,8 @@ import {provideHttpClient, withInterceptorsFromDi} from '@angular/common/http';
 import {TimeService} from '../../../shared/interfaces/time-service.interface';
 import {TIME_SERVICE} from '../../../app.tokens';
 import {AuthService} from 'src/app/auth/auth.service';
+import {SessionStorageService} from 'src/app/shared/services/session-storage.service';
+import {RouteParamConstants} from 'src/app/shared/constants/route-param.constants';
 
 function createActiveMapItemsFromConfigs(activeMapItemConfigurations: ActiveMapItemConfiguration[]): ActiveMapItem[] {
   return activeMapItemConfigurations.map(
@@ -62,6 +64,10 @@ describe('ShareLinkEffects', () => {
   };
   let timeService: TimeService;
   let shareLinkItemMock: ShareLinkItem;
+  const sessionStorageService = {
+    get: vi.fn(),
+    remove: vi.fn(),
+  };
 
   beforeEach(() => {
     actions$ = new Observable<Action>();
@@ -76,6 +82,7 @@ describe('ShareLinkEffects', () => {
         provideHttpClientTesting(),
         {provide: FavouritesService, useValue: favouriteServiceMock},
         {provide: AuthService, useValue: authServiceMock},
+        {provide: SessionStorageService, useValue: sessionStorageService},
       ],
     });
     effects = TestBed.inject(ShareLinkEffects);
@@ -509,6 +516,52 @@ describe('ShareLinkEffects', () => {
             expect(action).toEqual(MapConfigActions.setInitialMapConfig(expectedInitialMapConfig));
           });
         });
+
+        it.each<
+          [
+            {
+              x?: string;
+              y?: string;
+              scale?: string;
+              basemapId?: string;
+            },
+          ]
+        >([
+          [{x: '1234'}],
+          [{y: '4321'}],
+          [{scale: '999'}],
+          [{basemapId: 'morder'}],
+          [{x: '1234', y: '4321', scale: '999', basemapId: 'Mordor'}],
+        ] as const)(
+          'accepts preset URL parameters %s from the activated route and overwrites those from th sharelink',
+          (overwrittenParams) => {
+            sessionStorageService.get.mockImplementation((key) => {
+              switch (key) {
+                case RouteParamConstants.SHARE_LINK_OVERWRITTEN_X_SESSION_STORAGE_KEY:
+                  return overwrittenParams.x;
+                case RouteParamConstants.SHARE_LINK_OVERWRITTEN_Y_SESSION_STORAGE_KEY:
+                  return overwrittenParams.y;
+                case RouteParamConstants.SHARE_LINK_OVERWRITTEN_SCALE_SESSION_STORAGE_KEY:
+                  return overwrittenParams.scale;
+                case RouteParamConstants.SHARE_LINK_OVERWRITTEN_BASEMAP_SESSION_STORAGE_KEY:
+                  return overwrittenParams.basemapId;
+                default:
+                  return undefined;
+              }
+            });
+
+            const expectedInitialMapConfig = {
+              x: overwrittenParams.x ? Number(overwrittenParams.x) : expectedCompleteItem.x,
+              y: overwrittenParams.y ? Number(overwrittenParams.y) : expectedCompleteItem.y,
+              scale: overwrittenParams.scale ? Number(overwrittenParams.scale) : expectedCompleteItem.scale,
+              basemapId: overwrittenParams.basemapId ?? expectedCompleteItem.basemapId,
+            };
+
+            effects.setMapConfigAfterValidation$.subscribe((action) => {
+              expect(action).toEqual(MapConfigActions.setInitialMapConfig(expectedInitialMapConfig));
+            });
+          },
+        );
       });
 
       describe('setActiveMapItemsAfterValidation$', () => {

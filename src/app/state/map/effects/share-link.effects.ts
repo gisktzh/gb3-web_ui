@@ -19,6 +19,8 @@ import {selectItems} from '../selectors/active-map-items.selector';
 import {DrawingActions} from '../actions/drawing.actions';
 import {selectDrawings} from '../reducers/drawing.reducer';
 import {selectIsAuthenticated, selectIsAuthenticationInitialized} from '../../auth/reducers/auth-status.reducer';
+import {SessionStorageService} from 'src/app/shared/services/session-storage.service';
+import {RouteParamConstants} from 'src/app/shared/constants/route-param.constants';
 
 const selectRestorationContents = createSelector(selectItems, selectDrawings, (activeMapItems, drawings) => ({
   activeMapItems,
@@ -39,15 +41,14 @@ export class ShareLinkEffects {
   private readonly actions$ = inject(Actions);
   private readonly shareLinkService = inject(Gb3ShareLinkService);
   private readonly store = inject(Store);
+  private readonly sessionStorageService = inject(SessionStorageService);
 
   public loadShareLinkItem$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(ShareLinkActions.loadItem),
       switchMap((value) =>
         this.shareLinkService.loadShareLink(value.id).pipe(
-          map((item) => {
-            return ShareLinkActions.setItem({item});
-          }),
+          map((item) => ShareLinkActions.setItem({item})),
           catchError((error: unknown) => of(ShareLinkActions.setLoadingError({error}))),
         ),
       ),
@@ -174,11 +175,23 @@ export class ShareLinkEffects {
     return this.actions$.pipe(
       ofType(ShareLinkActions.completeValidation),
       map(({mapRestoreItem}) => {
+        const overwrittenParams = {
+          x: this.sessionStorageService.get(RouteParamConstants.SHARE_LINK_OVERWRITTEN_X_SESSION_STORAGE_KEY),
+          y: this.sessionStorageService.get(RouteParamConstants.SHARE_LINK_OVERWRITTEN_Y_SESSION_STORAGE_KEY),
+          scale: this.sessionStorageService.get(RouteParamConstants.SHARE_LINK_OVERWRITTEN_SCALE_SESSION_STORAGE_KEY),
+          basemapId: this.sessionStorageService.get(RouteParamConstants.SHARE_LINK_OVERWRITTEN_BASEMAP_SESSION_STORAGE_KEY),
+        };
+
+        this.sessionStorageService.remove(RouteParamConstants.SHARE_LINK_OVERWRITTEN_X_SESSION_STORAGE_KEY);
+        this.sessionStorageService.remove(RouteParamConstants.SHARE_LINK_OVERWRITTEN_Y_SESSION_STORAGE_KEY);
+        this.sessionStorageService.remove(RouteParamConstants.SHARE_LINK_OVERWRITTEN_SCALE_SESSION_STORAGE_KEY);
+        this.sessionStorageService.remove(RouteParamConstants.SHARE_LINK_OVERWRITTEN_BASEMAP_SESSION_STORAGE_KEY);
+
         return MapConfigActions.setInitialMapConfig({
-          x: mapRestoreItem.x,
-          y: mapRestoreItem.y,
-          scale: mapRestoreItem.scale,
-          basemapId: mapRestoreItem.basemapId,
+          x: overwrittenParams.x ? Number(overwrittenParams.x) : mapRestoreItem.x,
+          y: overwrittenParams.y ? Number(overwrittenParams.y) : mapRestoreItem.y,
+          scale: overwrittenParams.scale ? Number(overwrittenParams.scale) : mapRestoreItem.scale,
+          basemapId: overwrittenParams.basemapId ?? mapRestoreItem.basemapId,
         });
       }),
     );

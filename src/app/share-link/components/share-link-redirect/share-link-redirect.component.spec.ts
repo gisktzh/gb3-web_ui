@@ -10,11 +10,11 @@ describe('ShareLinkRedirectComponent', () => {
   const router = {navigate: vi.fn()};
   const sessionStorageService = {set: vi.fn()};
 
-  async function configure(id: string | null) {
+  async function configure(id: string | null, queryParams?: {[key: string]: string}) {
     await TestBed.configureTestingModule({
       imports: [ShareLinkRedirectComponent],
       providers: [
-        {provide: ActivatedRoute, useValue: {snapshot: {paramMap: {get: () => id}}}},
+        {provide: ActivatedRoute, useValue: {snapshot: {paramMap: {get: () => id}, queryParams}}},
         {provide: Router, useValue: router},
         {provide: SessionStorageService, useValue: sessionStorageService},
       ],
@@ -32,5 +32,55 @@ describe('ShareLinkRedirectComponent', () => {
     await configure(null);
     expect(() => TestBed.createComponent(ShareLinkRedirectComponent)).toThrow(ShareLinkParameterInvalid);
     expect(sessionStorageService.set).not.toHaveBeenCalled();
+  });
+
+  it.each<
+    [
+      {
+        x?: string;
+        y?: string;
+        scale?: string;
+        basemapId?: string;
+      },
+    ]
+  >([
+    [{x: '1234'}],
+    [{y: '4321'}],
+    [{scale: '999'}],
+    [{basemapId: 'morder'}],
+    [{x: '1234', y: '4321', scale: '999', basemapId: 'Mordor'}],
+  ] as const)('passes predefined query params through via session', async (overwrittenParams) => {
+    await configure('share-42', overwrittenParams);
+    TestBed.createComponent(ShareLinkRedirectComponent);
+
+    if (overwrittenParams.x) {
+      expect(sessionStorageService.set).toHaveBeenCalledWith(
+        RouteParamConstants.SHARE_LINK_OVERWRITTEN_X_SESSION_STORAGE_KEY,
+        overwrittenParams.x,
+      );
+    }
+
+    if (overwrittenParams.y) {
+      expect(sessionStorageService.set).toHaveBeenCalledWith(
+        RouteParamConstants.SHARE_LINK_OVERWRITTEN_Y_SESSION_STORAGE_KEY,
+        overwrittenParams.y,
+      );
+    }
+
+    if (overwrittenParams.scale) {
+      expect(sessionStorageService.set).toHaveBeenCalledWith(
+        RouteParamConstants.SHARE_LINK_OVERWRITTEN_SCALE_SESSION_STORAGE_KEY,
+        overwrittenParams.scale,
+      );
+    }
+
+    if (overwrittenParams.basemapId) {
+      expect(sessionStorageService.set).toHaveBeenCalledWith(
+        RouteParamConstants.SHARE_LINK_OVERWRITTEN_BASEMAP_SESSION_STORAGE_KEY,
+        overwrittenParams.basemapId,
+      );
+    }
+
+    expect(router.navigate).toHaveBeenCalledWith([MainPage.Maps], {replaceUrl: true, queryParams: overwrittenParams});
   });
 });
