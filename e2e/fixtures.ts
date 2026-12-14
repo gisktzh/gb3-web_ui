@@ -227,6 +227,20 @@ export const test = base.extend<Gb3Fixtures>({
                 return true;
               }
 
+              // The SDK's _ts value only bypasses the browser cache. Match WMS
+              // images by their actual rendering parameters; tests that exercise
+              // cache busting assert the original browser request separately.
+              const left = new URL(canonicalizeUrl(a));
+              const right = new URL(canonicalizeUrl(b));
+              const isWmsImage = (url: URL) =>
+                url.searchParams.get('service')?.toLowerCase() === 'wms' && url.searchParams.get('request')?.toLowerCase() === 'getmap';
+              if (isWmsImage(left) && isWmsImage(right)) {
+                left.searchParams.delete('_ts');
+                right.searchParams.delete('_ts');
+                if (left.href === right.href) {
+                  return true;
+                }
+              }
               return isMatchingInfoRequest(a, b);
             },
             postDataComparator: postDataEquals,
