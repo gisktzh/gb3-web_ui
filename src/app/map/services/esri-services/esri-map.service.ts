@@ -58,6 +58,7 @@ import Point from '@arcgis/core/geometry/Point';
 import Extent from '@arcgis/core/geometry/Extent';
 import SpatialReference from '@arcgis/core/geometry/SpatialReference';
 import WMSLayer, {WMSLayerFormatType} from '@arcgis/core/layers/WMSLayer';
+import WMTSLayer from '@arcgis/core/layers/WMTSLayer';
 import Graphic from '@arcgis/core/Graphic';
 import WMSSublayer, {WMSSublayerProperties} from '@arcgis/core/layers/support/WMSSublayer';
 import Basemap from '@arcgis/core/Basemap';
@@ -965,29 +966,49 @@ export class EsriMapService implements MapService {
   private createMap(initialBasemapId: string): EsriMap {
     return new EsriMap({
       basemap: new Basemap({
-        baseLayers: this.basemapConfigService.availableBasemaps.map((baseMap) => {
+        baseLayers: this.basemapConfigService.availableBasemaps.flatMap((baseMap) => {
           switch (baseMap.type) {
-            case 'wms':
-              return new WMSLayer({
-                id: baseMap.id,
-                url: baseMap.url,
-                title: baseMap.title,
-                spatialReference: new SpatialReference({wkid: baseMap.srsId}),
-                sublayers: baseMap.layers.map((basemapLayer) => ({name: basemapLayer.name})),
-                visible: initialBasemapId === baseMap.id,
-                imageFormat: this.wmsImageFormatMimeType,
-              });
+            case 'wms': {
+              const isActive = initialBasemapId === baseMap.id;
+              const layers: Layer[] = [];
+              if (baseMap.wmtsBackground) {
+                layers.push(
+                  new WMTSLayer({
+                    id: `${baseMap.id}-wmts-background`,
+                    url: baseMap.wmtsBackground.url,
+                    activeLayer: {id: baseMap.wmtsBackground.activeLayer.id},
+                    visible: isActive,
+                  }),
+                );
+              }
+              if (baseMap.url) {
+                layers.push(
+                  new WMSLayer({
+                    id: baseMap.id,
+                    url: baseMap.url,
+                    title: baseMap.title,
+                    spatialReference: new SpatialReference({wkid: baseMap.srsId}),
+                    sublayers: baseMap.layers.map((basemapLayer) => ({name: basemapLayer.name})),
+                    visible: isActive,
+                    imageFormat: this.wmsImageFormatMimeType,
+                  }),
+                );
+              }
+              return layers;
+            }
             case 'blank':
-              return new FeatureLayer({
-                id: baseMap.id,
-                geometryType: 'point', // a feature layer needs a geometry and 'point' is the simplest one
-                objectIdField: 'ObjectID', // a feature layer needs this property even if its never used
-                title: baseMap.title,
-                source: [], // empty source as this is a blank basemap
-                spatialReference: new SpatialReference({wkid: this.configService.mapConfig.defaultMapConfig.srsId}),
-                visible: initialBasemapId === baseMap.id,
-                copyright: DEFAULT_COPYRIGHT,
-              });
+              return [
+                new FeatureLayer({
+                  id: baseMap.id,
+                  geometryType: 'point', // a feature layer needs a geometry and 'point' is the simplest one
+                  objectIdField: 'ObjectID', // a feature layer needs this property even if its never used
+                  title: baseMap.title,
+                  source: [], // empty source as this is a blank basemap
+                  spatialReference: new SpatialReference({wkid: this.configService.mapConfig.defaultMapConfig.srsId}),
+                  visible: initialBasemapId === baseMap.id,
+                  copyright: DEFAULT_COPYRIGHT,
+                }),
+              ];
           }
         }),
       }),
@@ -1215,8 +1236,11 @@ export class EsriMapService implements MapService {
   }
 
   private switchBasemap(basemapId: string) {
+    const activeBasemap = this.basemapConfigService.availableBasemaps.find((baseMap) => baseMap.id === basemapId);
     this.getMapView().map?.basemap?.baseLayers.forEach((baseLayer) => {
-      baseLayer.visible = basemapId === baseLayer.id;
+      baseLayer.visible =
+        baseLayer.id === basemapId ||
+        (activeBasemap?.type === 'wms' && !!activeBasemap.wmtsBackground && baseLayer.id === `${activeBasemap.id}-wmts-background`);
     });
   }
 
