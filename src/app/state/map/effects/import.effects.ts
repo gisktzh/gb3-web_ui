@@ -13,6 +13,7 @@ import {ActiveMapItemActions} from '../actions/active-map-item.actions';
 import {DrawingActions} from '../actions/drawing.actions';
 import {DRAWING_SYMBOLS_SERVICE, MAP_SERVICE} from '../../../app.tokens';
 import {DrawingSymbolsService} from '../../../shared/interfaces/drawing-symbols-service.interface';
+import {GeometryWithSrs} from '../../../shared/interfaces/geojson-types-with-srs.interface';
 
 @Injectable()
 export class ImportEffects {
@@ -58,6 +59,26 @@ export class ImportEffects {
       }),
     );
   });
+
+  public zoomToImportedDrawings$ = createEffect(
+    () => {
+      return this.actions$.pipe(
+        ofType(ImportActions.addDrawingToMap),
+        tap(({drawingsToAdd}) => {
+          if (drawingsToAdd.length === 0) {
+            return;
+          }
+          const geometry: GeometryWithSrs = {
+            type: 'GeometryCollection',
+            geometries: drawingsToAdd.map((drawing) => drawing.geometry),
+            srs: drawingsToAdd[0].geometry.srs,
+          };
+          void this.mapService.zoomToExtent(geometry);
+        }),
+      );
+    },
+    {dispatch: false},
+  );
 
   public addDrawingToActiveMapItems$ = createEffect(() => {
     return this.actions$.pipe(
