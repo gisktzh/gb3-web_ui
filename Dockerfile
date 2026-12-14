@@ -23,6 +23,7 @@ RUN npm run update-version
 
 RUN npm ci --ignore-scripts --omit=dev
 RUN npm run build-$TARGET_ENVIRONMENT
+RUN npm run precompress-assets -- dist/browser
 
 FROM nginx:1.31-alpine AS server
 COPY ./.docker/configfile.conf /etc/nginx/conf.d/configfile.template
