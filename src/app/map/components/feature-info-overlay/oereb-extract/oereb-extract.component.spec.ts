@@ -118,7 +118,7 @@ describe('OerebExtractComponent', () => {
     expect(theme.generalInfo.items).toHaveLength(4);
     expect(theme.restrictions[0].items).toEqual([
       {itemLabel: 'Rechtsstatus', itemType: 'text', text: 'rechtskräftig'},
-      {itemLabel: 'Fläche', itemType: 'text', text: '120m2'},
+      {itemLabel: 'Fläche', itemType: 'text', text: '120m²'},
       {itemLabel: 'Anteil', itemType: 'text', text: '25%'},
     ]);
     expect(compiled.textContent).toContain('Betroffene Themen');

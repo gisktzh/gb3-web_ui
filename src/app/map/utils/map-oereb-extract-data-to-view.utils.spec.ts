@@ -234,7 +234,7 @@ describe('MapOerebExtractDataToView', () => {
             {
               itemLabel: 'Fläche',
               itemType: 'text',
-              text: '123.45m2',
+              text: '123.45m²',
             },
             {
               itemLabel: 'Anteil',
@@ -364,7 +364,7 @@ describe('MapOerebExtractDataToView', () => {
             {
               itemLabel: 'Fläche',
               itemType: 'text',
-              text: '0m2',
+              text: '0m²',
             },
             {
               itemLabel: 'Anteil',
@@ -447,7 +447,7 @@ describe('MapOerebExtractDataToView', () => {
             {
               itemLabel: 'Fläche',
               itemType: 'text',
-              text: '10m2',
+              text: '10m²',
             },
             {
               itemLabel: 'Anteil',
@@ -468,7 +468,7 @@ describe('MapOerebExtractDataToView', () => {
             {
               itemLabel: 'Fläche',
               itemType: 'text',
-              text: '20m2',
+              text: '20m²',
             },
             {
               itemLabel: 'Anteil',
