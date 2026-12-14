@@ -154,10 +154,8 @@ export class Gb3PrintService extends Gb3ApiService {
     reportSizing: ReportSizing,
   ): PrintMapItem[] {
     const printMapItems = this.convertActiveMapItemsToPrintMapItems(activeMapItems, drawings, mapScale, printScale, reportSizing);
-    const printBasemapItem = this.convertActiveBaseMapToPrintMapItem(activeBasemapId);
-    if (printBasemapItem) {
-      printMapItems.push(printBasemapItem);
-    }
+    printMapItems.push(...this.convertActiveBaseMapToPrintMapItems(activeBasemapId));
+
     // reverse the order as the print API uses an inverse positioning to draw them (lowest index has lowest visibility)
     return printMapItems.reverse();
   }
@@ -188,30 +186,35 @@ export class Gb3PrintService extends Gb3ApiService {
     return mapItems;
   }
 
-  private convertActiveBaseMapToPrintMapItem(activeBasemapId: string): PrintMapItem | undefined {
-    let activeBasemapPrintItem: PrintMapItem | undefined;
-
-    // add basemap
+  private convertActiveBaseMapToPrintMapItems(activeBasemapId: string): PrintMapItem[] {
     const activeBasemap = this.basemapConfigService.availableBasemaps.find((basemap) => basemap.id === activeBasemapId);
-    if (activeBasemap) {
-      switch (activeBasemap.type) {
-        case 'blank':
-          // a blank basemap does not have to be printed
-          break;
-        case 'wms':
-          activeBasemapPrintItem = {
-            layers: activeBasemap.layers.map((layer) => layer.name),
-            type: 'WMS',
-            opacity: 1,
-            url: activeBasemap.url,
-            mapTitle: activeBasemap.title,
-            background: true,
-          };
-          break;
-      }
+    if (!activeBasemap) {
+      return [];
     }
 
-    return activeBasemapPrintItem;
+    switch (activeBasemap.type) {
+      case 'blank':
+        return [];
+      case 'wms': {
+        const wmsBasemap = activeBasemap.wmtsBackground?.wmsEquivalent ?? activeBasemap;
+        if (!wmsBasemap.url || wmsBasemap.layers.length === 0) {
+          return [];
+        }
+        const title = activeBasemap.wmtsBackground ? `${activeBasemap.title} (background)` : activeBasemap.title;
+        return [this.createBasemapWmsPrintItem(title, wmsBasemap.url, wmsBasemap.layers)];
+      }
+    }
+  }
+
+  private createBasemapWmsPrintItem(title: string, url: string, layers: Array<{name: string}>): PrintMapItem {
+    return {
+      layers: layers.map((layer) => layer.name),
+      type: 'WMS',
+      opacity: 1,
+      url,
+      mapTitle: title,
+      background: true,
+    };
   }
 
   private createGb2WmsPrintItem(activeMapItem: ActiveMapItem, gb2WmsSettings: Gb2WmsSettings): PrintMapItem {

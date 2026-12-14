@@ -30,6 +30,19 @@ export interface WmsBasemap extends AbstractBasemap {
    */
   relativeImagePath: string;
   url: string;
+  /** WMS layers for this basemap, or overlays above wmtsBackground when configured. */
   layers: BasemapLayer[];
   srsId: SupportedSrs;
+  /** Optional WMTS imagery drawn behind this WMS basemap on the map. */
+  wmtsBackground?: {
+    url: string;
+    activeLayer: {
+      id: string;
+    };
+    /** WMS equivalent used to print the WMTS imagery and generate its legend. */
+    wmsEquivalent: {
+      url: string;
+      layers: BasemapLayer[];
+    };
+  };
 }

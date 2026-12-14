@@ -15,7 +15,6 @@ import {provideHttpClient, withInterceptorsFromDi} from '@angular/common/http';
 import {MAP_SERVICE} from '../../../app.tokens';
 import {MapService} from 'src/app/map/interfaces/map.service';
 import {ToolType} from 'src/app/shared/types/tool.type';
-import {StatisticsActions} from '../actions/statistics.actions';
 
 describe('ToolEffects', () => {
   let actions$: Observable<Action | Action[]>;

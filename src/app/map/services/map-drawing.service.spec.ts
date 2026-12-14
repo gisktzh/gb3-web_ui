@@ -208,6 +208,30 @@ describe('MapDrawingService', () => {
     });
   });
 
+  describe('drawUrlMarker', () => {
+    it('clears the url marker layer before adding the point to it', () => {
+      const addSpy = vi.spyOn(mapService, 'addGeometryToInternalDrawingLayer');
+      const clearSpy = vi.spyOn(mapService, 'clearInternalDrawingLayer');
+      const point: PointWithSrs = {type: 'Point', srs: 2056, coordinates: [2683000, 1248000]};
+
+      service.drawUrlMarker(point);
+
+      expect(clearSpy).toHaveBeenCalledExactlyOnceWith(InternalDrawingLayer.UrlMarker);
+      expect(addSpy).toHaveBeenCalledExactlyOnceWith(point, InternalDrawingLayer.UrlMarker);
+      expect(clearSpy.mock.invocationCallOrder[0]).toBeLessThan(addSpy.mock.invocationCallOrder[0]);
+    });
+  });
+
+  describe('clearUrlMarker', () => {
+    it('clears only the url marker layer', () => {
+      const clearSpy = vi.spyOn(mapService, 'clearInternalDrawingLayer');
+
+      service.clearUrlMarker();
+
+      expect(clearSpy).toHaveBeenCalledExactlyOnceWith(InternalDrawingLayer.UrlMarker);
+    });
+  });
+
   describe('drawSearchResultHighlight', () => {
     it('calls mapService.clearInternalDrawingLayer and mapService.addGeometryToInternalDrawingLayer with the geometry and correct layer', () => {
       const mapServiceAddGeometrySpy = vi.spyOn(mapService, 'addGeometryToInternalDrawingLayer');

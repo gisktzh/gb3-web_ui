@@ -90,6 +90,7 @@ export class UrlUtils {
       searchTerm: searchTermParam,
       searchIndex: searchIndexParam,
       collapsed: collapsedParam,
+      marker: markerParam,
     } = params;
 
     const x = UrlUtils.extractLastOccurrenceOfParam(xParam);
@@ -101,8 +102,9 @@ export class UrlUtils {
     const searchTerm = UrlUtils.extractLastOccurrenceOfParam(searchTermParam);
     const searchIndex = searchIndexParam ? UrlUtils.extractLastOccurrenceOfParam(searchIndexParam).split(',')[0] : undefined;
     const collapsed = UrlUtils.extractLastOccurrenceOfParam(collapsedParam) === 'true';
+    const marker = UrlUtils.extractLastOccurrenceOfParam(markerParam) === 'circle' ? 'circle' : undefined;
 
-    return {x, y, scale, basemap, topics, initialMapIds, searchTerm, searchIndex, collapsed};
+    return {x, y, scale, basemap, topics, initialMapIds, searchTerm, searchIndex, collapsed, marker};
   }
 
   /**
@@ -149,5 +151,20 @@ export class UrlUtils {
    */
   public static extractLastOccurrenceOfParam<T>(param: T | T[]): T {
     return Array.isArray(param) ? param[param.length - 1] : param;
+  }
+
+  /**
+   * Parses a coordinate value from a URL parameter. Returns `undefined` if the value is missing, empty, or not a finite number.
+   * @param value
+   */
+  public static parseCoordinateParam(value: unknown): number | undefined {
+    if (typeof value !== 'string' && typeof value !== 'number') {
+      return undefined;
+    }
+    if (typeof value === 'string' && value.trim() === '') {
+      return undefined;
+    }
+    const coordinate = Number(value);
+    return Number.isFinite(coordinate) ? coordinate : undefined;
   }
 }

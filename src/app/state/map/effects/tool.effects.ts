@@ -5,7 +5,6 @@ import {ToolActions} from '../actions/tool.actions';
 import {ToolService} from '../../../map/interfaces/tool.service';
 import {MapService} from '../../../map/interfaces/map.service';
 import {MAP_SERVICE} from '../../../app.tokens';
-import {StatisticsActions} from '../actions/statistics.actions';
 
 @Injectable()
 export class ToolEffects {

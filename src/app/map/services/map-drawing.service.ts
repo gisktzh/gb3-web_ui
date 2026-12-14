@@ -104,6 +104,15 @@ export class MapDrawingService {
     this.mapService.clearInternalDrawingLayer(InternalDrawingLayer.SearchResultHighlight);
   }
 
+  public drawUrlMarker(point: PointWithSrs) {
+    this.clearUrlMarker();
+    this.mapService.addGeometryToInternalDrawingLayer(point, InternalDrawingLayer.UrlMarker);
+  }
+
+  public clearUrlMarker() {
+    this.mapService.clearInternalDrawingLayer(InternalDrawingLayer.UrlMarker);
+  }
+
   private flattenGeometryCollection(geometry: GeometryWithSrs): GeometryWithSrs[] {
     if (geometry.type === 'GeometryCollection') {
       return geometry.geometries.flatMap((child) => this.flattenGeometryCollection({...child, srs: geometry.srs}));

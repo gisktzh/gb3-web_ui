@@ -120,7 +120,7 @@ export class SymbolizationToGb3ConverterUtils {
         const featureData: Gb3StyledInternalDrawingRepresentation = {
           type: 'Feature' as const,
           properties: {
-            [MapConstants.DRAWING_IDENTIFIER]: feature.properties.id,
+            [MapConstants.DRAWING_IDENTIFIER]: feature.properties.id ?? UuidUtils.createUuid(),
             [MapConstants.BELONGS_TO_IDENTIFIER]: feature.properties.belongsTo,
             [MapConstants.TOOL_IDENTIFIER]: feature.properties.tool,
             style: styleForFeature,
