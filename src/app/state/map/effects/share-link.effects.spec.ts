@@ -523,15 +523,15 @@ describe('ShareLinkEffects', () => {
               x?: string;
               y?: string;
               scale?: string;
-              basemapId?: string;
+              basemap?: string;
             },
           ]
         >([
           [{x: '1234'}],
           [{y: '4321'}],
           [{scale: '999'}],
-          [{basemapId: 'morder'}],
-          [{x: '1234', y: '4321', scale: '999', basemapId: 'Mordor'}],
+          [{basemap: 'mordor'}],
+          [{x: '1234', y: '4321', scale: '999', basemap: 'Mordor'}],
         ] as const)(
           'accepts preset URL parameters %s from the activated route and overwrites those from th sharelink',
           (overwrittenParams) => {
@@ -544,7 +544,7 @@ describe('ShareLinkEffects', () => {
                 case RouteParamConstants.SHARE_LINK_OVERWRITTEN_SCALE_SESSION_STORAGE_KEY:
                   return overwrittenParams.scale;
                 case RouteParamConstants.SHARE_LINK_OVERWRITTEN_BASEMAP_SESSION_STORAGE_KEY:
-                  return overwrittenParams.basemapId;
+                  return overwrittenParams.basemap;
                 default:
                   return undefined;
               }
@@ -554,7 +554,7 @@ describe('ShareLinkEffects', () => {
               x: overwrittenParams.x ? Number(overwrittenParams.x) : expectedCompleteItem.x,
               y: overwrittenParams.y ? Number(overwrittenParams.y) : expectedCompleteItem.y,
               scale: overwrittenParams.scale ? Number(overwrittenParams.scale) : expectedCompleteItem.scale,
-              basemapId: overwrittenParams.basemapId ?? expectedCompleteItem.basemapId,
+              basemapId: overwrittenParams.basemap ?? expectedCompleteItem.basemapId,
             };
 
             effects.setMapConfigAfterValidation$.subscribe((action) => {

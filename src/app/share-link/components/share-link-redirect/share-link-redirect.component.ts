@@ -42,10 +42,10 @@ export class ShareLinkRedirectComponent {
       this.sessionStorageService.set(RouteParamConstants.SHARE_LINK_OVERWRITTEN_SCALE_SESSION_STORAGE_KEY, queryParams['scale'] as string);
     }
 
-    if ('basemapId' in queryParams) {
+    if ('basemap' in queryParams) {
       this.sessionStorageService.set(
         RouteParamConstants.SHARE_LINK_OVERWRITTEN_BASEMAP_SESSION_STORAGE_KEY,
-        queryParams['basemapId'] as string,
+        queryParams['basemap'] as string,
       );
     }
 
