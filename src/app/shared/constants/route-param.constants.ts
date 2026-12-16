@@ -8,5 +8,5 @@ export class RouteParamConstants {
   public static readonly SHARE_LINK_OVERWRITTEN_X_SESSION_STORAGE_KEY = 'shareLinkOverwrittenX';
   public static readonly SHARE_LINK_OVERWRITTEN_Y_SESSION_STORAGE_KEY = 'shareLinkOverwrittenY';
   public static readonly SHARE_LINK_OVERWRITTEN_SCALE_SESSION_STORAGE_KEY = 'shareLinkOverwrittenScale';
-  public static readonly SHARE_LINK_OVERWRITTEN_BASEMAP_SESSION_STORAGE_KEY = 'shareLinkOverwrittenBasemapId';
+  public static readonly SHARE_LINK_OVERWRITTEN_BASEMAP_SESSION_STORAGE_KEY = 'shareLinkOverwrittenBasemap';
 }

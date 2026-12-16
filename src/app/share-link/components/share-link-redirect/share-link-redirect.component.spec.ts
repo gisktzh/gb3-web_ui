@@ -40,15 +40,15 @@ describe('ShareLinkRedirectComponent', () => {
         x?: string;
         y?: string;
         scale?: string;
-        basemapId?: string;
+        basemap?: string;
       },
     ]
   >([
     [{x: '1234'}],
     [{y: '4321'}],
     [{scale: '999'}],
-    [{basemapId: 'morder'}],
-    [{x: '1234', y: '4321', scale: '999', basemapId: 'Mordor'}],
+    [{basemap: 'morder'}],
+    [{x: '1234', y: '4321', scale: '999', basemap: 'Mordor'}],
   ] as const)('passes predefined query params through via session', async (overwrittenParams) => {
     await configure('share-42', overwrittenParams);
     TestBed.createComponent(ShareLinkRedirectComponent);
@@ -74,10 +74,10 @@ describe('ShareLinkRedirectComponent', () => {
       );
     }
 
-    if (overwrittenParams.basemapId) {
+    if (overwrittenParams.basemap) {
       expect(sessionStorageService.set).toHaveBeenCalledWith(
         RouteParamConstants.SHARE_LINK_OVERWRITTEN_BASEMAP_SESSION_STORAGE_KEY,
-        overwrittenParams.basemapId,
+        overwrittenParams.basemap,
       );
     }
 

@@ -179,7 +179,7 @@ export class ShareLinkEffects {
           x: this.sessionStorageService.get(RouteParamConstants.SHARE_LINK_OVERWRITTEN_X_SESSION_STORAGE_KEY),
           y: this.sessionStorageService.get(RouteParamConstants.SHARE_LINK_OVERWRITTEN_Y_SESSION_STORAGE_KEY),
           scale: this.sessionStorageService.get(RouteParamConstants.SHARE_LINK_OVERWRITTEN_SCALE_SESSION_STORAGE_KEY),
-          basemapId: this.sessionStorageService.get(RouteParamConstants.SHARE_LINK_OVERWRITTEN_BASEMAP_SESSION_STORAGE_KEY),
+          basemap: this.sessionStorageService.get(RouteParamConstants.SHARE_LINK_OVERWRITTEN_BASEMAP_SESSION_STORAGE_KEY),
         };
 
         this.sessionStorageService.remove(RouteParamConstants.SHARE_LINK_OVERWRITTEN_X_SESSION_STORAGE_KEY);
@@ -191,7 +191,7 @@ export class ShareLinkEffects {
           x: overwrittenParams.x ? Number(overwrittenParams.x) : mapRestoreItem.x,
           y: overwrittenParams.y ? Number(overwrittenParams.y) : mapRestoreItem.y,
           scale: overwrittenParams.scale ? Number(overwrittenParams.scale) : mapRestoreItem.scale,
-          basemapId: overwrittenParams.basemapId ?? mapRestoreItem.basemapId,
+          basemapId: overwrittenParams.basemap ?? mapRestoreItem.basemapId,
         });
       }),
     );
