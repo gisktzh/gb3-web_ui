@@ -4,4 +4,4 @@ export type SessionStorageKey =
   | 'shareLinkOverwrittenX'
   | 'shareLinkOverwrittenY'
   | 'shareLinkOverwrittenScale'
-  | 'shareLinkOverwrittenBasemapId';
+  | 'shareLinkOverwrittenBasemap';
