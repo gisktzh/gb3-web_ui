@@ -1,4 +1,6 @@
 import {Routes} from '@angular/router';
+import {inject} from '@angular/core';
+import {EsriStylesLoaderService} from './map/services/esri-services/esri-styles-loader.service';
 import {MainPage} from './shared/enums/main-page.enum';
 import {NotFoundErrorPageComponent} from './error-handling/components/not-found-error-page/not-found-error-page.component';
 import {FatalErrorPageComponent} from './error-handling/components/fatal-error-page/fatal-error-page.component';
@@ -21,7 +23,14 @@ export const APP_ROUTES: Routes = [
       {path: MainPage.Auth, loadChildren: () => import('./auth/auth.routes').then((r) => r.AUTH_ROUTES), title: createRouteTitle('Login')},
       {
         path: MainPage.Maps,
-        loadChildren: () => import('./map/map.routes').then((r) => r.MAP_ROUTES),
+        loadChildren: () => {
+          // Start the map stylesheet alongside the route bundle, without blocking navigation.
+          // initializeMap still awaits the same promise and owns error reporting/retry.
+          void inject(EsriStylesLoaderService)
+            .ensureLoaded()
+            .catch(() => undefined);
+          return import('./map/map.routes').then((r) => r.MAP_ROUTES);
+        },
         title: createRouteTitle('GIS-Browser'),
       },
       {
@@ -56,7 +65,14 @@ export const APP_ROUTES: Routes = [
       },
       {
         path: MainPage.Embedded,
-        loadChildren: () => import('./embedded-page/embedded-map-page.routes').then((r) => r.EMBEDDED_MAP_PAGE_ROUTES),
+        loadChildren: () => {
+          // Start the map stylesheet alongside the route bundle, without blocking navigation.
+          // initializeMap still awaits the same promise and owns error reporting/retry.
+          void inject(EsriStylesLoaderService)
+            .ensureLoaded()
+            .catch(() => undefined);
+          return import('./embedded-page/embedded-map-page.routes').then((r) => r.EMBEDDED_MAP_PAGE_ROUTES);
+        },
         title: createRouteTitle('GIS-Browser'),
       },
       {

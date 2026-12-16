@@ -1,5 +1,4 @@
 import {test, expect, describeA11y} from '../fixtures';
-
 test.describe('Attribute filters', () => {
   test('triggers new WMS requests when attribute filters are applied', async ({
     page,
@@ -12,6 +11,16 @@ test.describe('Attribute filters', () => {
     await useHar();
     captureConsole();
 
+    const images: {service: string; url: string; timestamped: boolean}[] = [];
+    page.on('request', (request) => {
+      const url = new URL(request.url());
+      if (
+        url.hostname === 'wms.zh.ch' &&
+        [...url.searchParams].some(([key, value]) => key.toLowerCase() === 'request' && value.toLowerCase() === 'getmap')
+      ) {
+        images.push({service: url.pathname, url: url.toString(), timestamped: url.searchParams.has('_ts')});
+      }
+    });
     await openUrlWithCoordinates('2702604', '1241901');
 
     await selectTopic('Raumplanung, Zonenpläne');
@@ -38,6 +47,12 @@ test.describe('Attribute filters', () => {
       page.getByText('Andere').click({force: true}),
     ]);
     expect(request2).toBeTruthy();
+    await page.waitForLoadState('networkidle');
+    const firstThematic = images.find((image) => image.service === '/StatGebAlterZH');
+    expect(firstThematic).toBeDefined();
+    expect(firstThematic?.timestamped).toBe(false);
+    expect(new URL(request1.url()).searchParams.has('_ts')).toBe(true);
+    expect(new URL(request2.url()).searchParams.has('_ts')).toBe(true);
   });
 
   describeA11y(() => {

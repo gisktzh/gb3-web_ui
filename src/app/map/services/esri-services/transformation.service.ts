@@ -14,6 +14,7 @@ export class TransformationService {
   private readonly configService = inject(ConfigService);
 
   public projectionOperatorLoaded: boolean = false;
+  public readonly projectionOperatorReady: Promise<void>;
   private readonly defaultSrs: SpatialReference;
   private readonly srs$ = this.store.select(selectSrsId);
   private srs: SpatialReference | undefined;
@@ -21,7 +22,7 @@ export class TransformationService {
   constructor() {
     this.defaultSrs = new SpatialReference({wkid: this.configService.mapConfig.defaultMapConfig.srsId});
     this.srs$.subscribe((srsId) => (this.srs = new SpatialReference({wkid: srsId})));
-    projectOperator.load().then(() => {
+    this.projectionOperatorReady = projectOperator.load().then(() => {
       this.projectionOperatorLoaded = true;
     });
   }
